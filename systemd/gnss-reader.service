@@ -1,0 +1,17 @@
+[Unit]
+Description=GNSS NMEA Reader
+After=multi-user.target systemd-udev-settle.service dev-ttyACM0.device
+Wants=dev-ttyACM0.device
+
+[Service]
+Type=simple
+User=robiotest
+Group=dialout
+WorkingDirectory=/home/robiotest/gnss-reader
+EnvironmentFile=/etc/gnss-reader.env
+ExecStart=/home/robiotest/gnss-reader/.venv/bin/python /home/robiotest/gnss-reader/main.py
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
