@@ -31,7 +31,7 @@ mDNS (`gnss.local`).
 ```
 ┌──────────────────┐   USB (NMEA)   ┌──────────────┐   HTTPS   ┌─────────────┐
 │  CUAV C-RTK 9PS  │ ─────────────► │ Raspberry Pi │ ────────► │  robio-ai   │
-│  (u-blox F9P)    │   115200 bps   │  nmea.py     │  JSON     │  telemetry  │
+│  (u-blox F9P)    │   115200 bps   │  main.py     │  JSON     │  telemetry  │
 └──────────────────┘                │  (systemd)   │  cada 3s  └─────────────┘
                                     └──────────────┘
                                            │
@@ -41,7 +41,7 @@ mDNS (`gnss.local`).
 
 - **Sensor**: emite NMEA 0183 (`$GNGGA`, `$GNRMC`, `$GPGSV`, …) por el puerto
   USB virtual (CDC-ACM, aparece como `/dev/ttyACM0`).
-- **Script** (`nmea.py`): abre el puerto, parsea NMEA con `pynmea2`, combina
+- **Script** (`main.py`): abre el puerto, parsea NMEA con `pynmea2`, combina
   las tramas `GGA` (posición + fix) y `RMC` (velocidad + rumbo), y envía el
   resultado a la API cada 3 s.
 - **systemd**: mantiene el proceso vivo, lo reinicia si falla y lo arranca al
@@ -119,12 +119,12 @@ En desarrollo se puede exportar directamente:
 
 ```bash
 export ROBIOTEC_INGEST_TOKEN="tu_token"
-uv run nmea.py
+uv run main.py
 ```
 
 En producción se usa un `EnvironmentFile` de systemd (ver siguiente sección).
 
-### Parámetros editables en `nmea.py`
+### Parámetros editables en `main.py`
 
 | Constante | Valor por defecto | Descripción |
 |---|---|---|
@@ -173,7 +173,7 @@ User=robiotest
 Group=dialout
 WorkingDirectory=/home/robiotest/gnss-reader
 EnvironmentFile=/etc/gnss-reader.env
-ExecStart=/home/robiotest/gnss-reader/.venv/bin/python /home/robiotest/gnss-reader/nmea.py
+ExecStart=/home/robiotest/gnss-reader/.venv/bin/python /home/robiotest/gnss-reader/main.py
 Restart=always
 RestartSec=3
 
@@ -471,7 +471,7 @@ gnss-reader/
 ├── pyproject.toml             # dependencias y metadatos (gestionado por uv)
 ├── uv.lock                    # lockfile reproducible (versionar)
 ├── .gitignore
-├── nmea.py                    # script principal
+├── main.py                    # script principal
 ├── env.example                # plantilla del EnvironmentFile
 └── systemd/
     └── gnss-reader.service    # unidad systemd lista para instalar
