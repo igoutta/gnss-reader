@@ -53,7 +53,7 @@ def _actualizar_gga(txt: str, estado: dict) -> None:
     estado["fix"] = msg.gps_qual
     estado["latitude"] = msg.latitude if con_fix else None
     estado["longitude"] = msg.longitude if con_fix else None
-    estado["altitude_m"] = msg.altitude
+    estado["altitude_m"] = msg.altitude if con_fix else None
     estado["satellites"] = msg.num_sats
     estado["hdop"] = msg.horizontal_dil
     print(json.dumps(estado), flush=True)
